@@ -6,6 +6,7 @@ import threading
 from pathlib import Path
 
 import gradio as gr
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 try:
@@ -69,11 +70,23 @@ with gr.Blocks(title="AhaTik Web Backend API") as demo:
     check_btn.click(fn=preview_link, inputs=url_box, outputs=output_box)
 
 
-def attach_api_routes(app) -> None:
+def attach_api_routes(target_app) -> None:
+    # Bangun router terpisah lalu sisipkan DI DEPAN route catch-all Gradio
+    api_tmp = FastAPI()
+    api_tmp.add_api_route("/health", health, methods=["GET"])
+    api_tmp.add_api_route("/api/extract", extract_media, methods=["POST"])
+    api_tmp.add_api_route("/api/info", get_media_info, methods=["GET"])
+    api_tmp.add_api_route("/api/download", download_media, methods=["GET"])
+    api_tmp.include_router(tiktok_router)
+
+    # Sisipkan di awal agar tidak tertangkap oleh SPA catch-all milik Gradio 6
+    target_app.router.routes[:0] = list(api_tmp.router.routes)
+
+    # Pastikan CORS diizinkan untuk Netlify frontend
     try:
         raw_origins = os.getenv("ALLOWED_ORIGINS", "*").strip()
         origins = ["*"] if raw_origins == "*" else [o.strip() for o in raw_origins.split(",") if o.strip()]
-        app.add_middleware(
+        target_app.add_middleware(
             CORSMiddleware,
             allow_origins=origins,
             allow_credentials=False,
@@ -83,11 +96,6 @@ def attach_api_routes(app) -> None:
         )
     except Exception:
         pass
-    app.add_api_route("/health", health, methods=["GET"])
-    app.add_api_route("/api/extract", extract_media, methods=["POST"])
-    app.add_api_route("/api/info", get_media_info, methods=["GET"])
-    app.add_api_route("/api/download", download_media, methods=["GET"])
-    app.include_router(tiktok_router)
 
 
 if __name__ == "__main__":
