@@ -1,4 +1,4 @@
-const CACHE_NAME = "ahatik-web-pwa-v4";
+const CACHE_NAME = "ahatik-web-pwa-v5";
 const APP_SHELL = [
   "./",
   "./index.html",

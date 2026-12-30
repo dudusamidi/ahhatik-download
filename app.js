@@ -210,8 +210,23 @@
     return safeUrl(saved) || DEFAULT_TIKTOK_API;
   }
 
+  function normalizeBackendBase(raw) {
+    let val = String(raw || "").trim().replace(/\/+$/, "");
+    if (!val) return "";
+    // Otomatis tambahkan /gradio_api untuk Hugging Face Spaces (Gradio 6 SSR proxy)
+    try {
+      const parsed = new URL(val);
+      if (parsed.hostname.endsWith(".hf.space") && !parsed.pathname.includes("/gradio_api")) {
+        val = `${parsed.origin}/gradio_api`;
+      }
+    } catch {
+      return val;
+    }
+    return val;
+  }
+
   function getBackendBaseUrl() {
-    const saved = (localStorage.getItem(STORAGE_KEYS.backend) || "").trim().replace(/\/+$/, "");
+    const saved = normalizeBackendBase(localStorage.getItem(STORAGE_KEYS.backend) || "");
     if (!saved || !safeUrl(saved)) return "";
     // Abaikan & bersihkan otomatis jika tautan media sosial tersimpan sebagai URL backend
     if (detectPlatform(saved).supported) {
@@ -343,7 +358,7 @@
   apiEndpointInput.value = getTikTokApiEndpoint();
 
   saveBackendBtn.addEventListener("click", () => {
-    const val = backendUrlInput.value.trim().replace(/\/+$/, "");
+    const val = normalizeBackendBase(backendUrlInput.value);
     if (!val) {
       localStorage.removeItem(STORAGE_KEYS.backend);
       showToast("Backend dikosongkan. Mode preview/TikWM aktif.", "info");
@@ -360,16 +375,18 @@
     localStorage.setItem(STORAGE_KEYS.backend, val);
     backendUrlInput.value = val;
     showToast("Backend multi-platform disimpan!", "success");
+    refreshTikTokAuthStatus();
   });
 
   clearBackendBtn.addEventListener("click", () => {
     localStorage.removeItem(STORAGE_KEYS.backend);
     backendUrlInput.value = "";
     showToast("Backend dihapus.", "info");
+    refreshTikTokAuthStatus();
   });
 
   testBackendBtn.addEventListener("click", async () => {
-    const val = backendUrlInput.value.trim().replace(/\/+$/, "");
+    const val = normalizeBackendBase(backendUrlInput.value);
     if (!isValidHttpUrl(val)) {
       showToast("Masukkan URL backend terlebih dahulu.", "error");
       return;
