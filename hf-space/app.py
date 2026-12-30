@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import os
 import sys
-import threading
 from pathlib import Path
 
 import gradio as gr
+import gradio.routes as gr_routes
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -33,6 +33,48 @@ from main import (
     validate_public_url,
 )
 from tiktok_api import router as tiktok_router
+
+# Bungkus App.create_app SEBELUM demo.launch() agar route API & CORS terpasang
+# sebelum uvicorn dan catch-all Gradio berjalan (aman untuk port 7860/7861 ZeroGPU).
+_orig_create_app = gr_routes.App.create_app
+
+
+def _install_api_routes(app) -> None:
+    if getattr(app, "_ahatik_routes_installed", False):
+        return
+    setattr(app, "_ahatik_routes_installed", True)
+
+    api_tmp = FastAPI()
+    api_tmp.add_api_route("/health", health, methods=["GET"])
+    api_tmp.add_api_route("/api/extract", extract_media, methods=["POST"])
+    api_tmp.add_api_route("/api/info", get_media_info, methods=["GET"])
+    api_tmp.add_api_route("/api/download", download_media, methods=["GET"])
+    api_tmp.include_router(tiktok_router)
+
+    # Sisipkan DI DEPAN catch-all Gradio 6
+    app.router.routes[:0] = list(api_tmp.router.routes)
+
+    raw_origins = os.getenv("ALLOWED_ORIGINS", "*").strip()
+    origins = ["*"] if raw_origins == "*" else [o.strip() for o in raw_origins.split(",") if o.strip()]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["*"],
+        expose_headers=["Content-Disposition"],
+    )
+
+
+def _patched_create_app(*args, **kwargs):
+    app = _orig_create_app(*args, **kwargs)
+    _install_api_routes(app)
+    return app
+
+
+gr_routes.App.create_app = staticmethod(_patched_create_app) if isinstance(
+    gr_routes.App.__dict__.get("create_app"), staticmethod
+) else _patched_create_app
 
 
 def preview_link(url: str) -> str:
@@ -70,35 +112,5 @@ with gr.Blocks(title="AhaTik Web Backend API") as demo:
     check_btn.click(fn=preview_link, inputs=url_box, outputs=output_box)
 
 
-def attach_api_routes(target_app) -> None:
-    # Bangun router terpisah lalu sisipkan DI DEPAN route catch-all Gradio
-    api_tmp = FastAPI()
-    api_tmp.add_api_route("/health", health, methods=["GET"])
-    api_tmp.add_api_route("/api/extract", extract_media, methods=["POST"])
-    api_tmp.add_api_route("/api/info", get_media_info, methods=["GET"])
-    api_tmp.add_api_route("/api/download", download_media, methods=["GET"])
-    api_tmp.include_router(tiktok_router)
-
-    # Sisipkan di awal agar tidak tertangkap oleh SPA catch-all milik Gradio 6
-    target_app.router.routes[:0] = list(api_tmp.router.routes)
-
-    # Pastikan CORS diizinkan untuk Netlify frontend
-    try:
-        raw_origins = os.getenv("ALLOWED_ORIGINS", "*").strip()
-        origins = ["*"] if raw_origins == "*" else [o.strip() for o in raw_origins.split(",") if o.strip()]
-        target_app.add_middleware(
-            CORSMiddleware,
-            allow_origins=origins,
-            allow_credentials=False,
-            allow_methods=["GET", "POST", "OPTIONS"],
-            allow_headers=["*"],
-            expose_headers=["Content-Disposition"],
-        )
-    except Exception:
-        pass
-
-
 if __name__ == "__main__":
-    demo.launch(prevent_thread_lock=True)
-    attach_api_routes(demo.app)
-    threading.Event().wait()
+    demo.launch()
