@@ -70,6 +70,15 @@
         host.endsWith(".twitter.com") ||
         host === "t.co",
     },
+    {
+      key: "youtube",
+      name: "YouTube",
+      short: "YT",
+      match: (host) =>
+        host === "youtube.com" ||
+        host.endsWith(".youtube.com") ||
+        host === "youtu.be",
+    },
   ];
 
   // State
@@ -174,6 +183,7 @@
     if (lower.includes("facebook") || lower === "fb") return "facebook";
     if (lower.includes("threads")) return "threads";
     if (lower === "x" || lower.includes("twitter")) return "x";
+    if (lower.includes("youtube") || lower === "yt") return "youtube";
     return "other";
   }
 
@@ -649,7 +659,7 @@
     const platform = detectPlatform(mediaUrl);
     if (!platform.supported) {
       throw new Error(
-        "Platform belum dikenali. Gunakan tautan dari TikTok, Pinterest, Instagram, Facebook, Threads, atau X.com."
+        "Platform belum dikenali. Gunakan tautan dari TikTok, Pinterest, Instagram, Facebook, Threads, X.com, atau YouTube."
       );
     }
 
@@ -1163,7 +1173,7 @@
     const platform = detectPlatform(url);
     if (!platform.supported) {
       setStatus(
-        "Platform belum didukung. Gunakan tautan dari TikTok, Pinterest, Instagram, Facebook, Threads, atau X.com.",
+        "Platform belum didukung. Gunakan tautan dari TikTok, Pinterest, Instagram, Facebook, Threads, X.com, atau YouTube.",
         "error"
       );
       return;
