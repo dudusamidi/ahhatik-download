@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AhaTik Web — Download Video Multi-Platform (TikTok, IG, FB, X, Pinterest)</title>
+  <meta
+    name="description"
+    content="Unduh video dari TikTok, Instagram, Facebook, Threads, X.com, Pinterest, YouTube, dan platform lainnya. Gratis, cepat, dan siap di-deploy ke GitHub Pages + backend yt-dlp."
+  />
+  <meta name="theme-color" content="#fe2c55" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#beranda" class="brand" aria-label="AhaTik Web Beranda">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 21h14" />
+          </svg>
+        </span>
+        <span class="brand-text">AhaTik <span class="brand-badge">Web</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#beranda">Beranda</a>
+        <a href="#riwayat">Riwayat</a>
+        <a href="#cara-pakai">Cara Pakai</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="installPwaBtn" class="btn btn-secondary btn-sm hidden" type="button" title="Pasang sebagai aplikasi">
+          Install App
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Ganti tema terang/gelap" title="Ganti tema">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero & Downloader -->
+    <section id="beranda" class="hero">
+      <div class="container">
+        <div class="hero-copy">
+          <p class="eyebrow">Multi-Platform · Cepat · Tanpa Login</p>
+          <h1>Download Video <span class="gradient-text">Multi-Platform</span></h1>
+          <p class="hero-subtitle">
+            Tempel tautan dari TikTok, Instagram, Facebook, Threads, X.com, Pinterest, atau YouTube untuk menyimpan video maupun audio MP3.
+          </p>
+          <div class="platform-pills" aria-label="Platform yang didukung">
+            <span class="platform-pill active-pill">TikTok</span>
+            <span class="platform-pill">Pinterest</span>
+            <span class="platform-pill">Instagram</span>
+            <span class="platform-pill">Facebook</span>
+            <span class="platform-pill">Threads</span>
+            <span class="platform-pill">X.com</span>
+          </div>
+        </div>
+
+        <!-- Mode Tabs -->
+        <div class="mode-tabs" role="tablist" aria-label="Mode unduhan">
+          <button class="mode-tab active" type="button" role="tab" aria-selected="true" data-mode="single">
+            Satu Tautan
+          </button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="batch">
+            Unduh Banyak (Batch)
+          </button>
+        </div>
+
+        <!-- Downloader Form Card -->
+        <div class="card downloader-card">
+          <form id="singleForm" class="downloader-form" novalidate>
+            <div class="input-group">
+              <label for="urlInput" class="sr-only">Tautan video</label>
+              <input
+                id="urlInput"
+                type="url"
+                placeholder="Tempel tautan TikTok, Instagram, Facebook, Threads, X.com, Pinterest..."
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+              <div class="input-actions">
+                <button id="clearBtn" class="btn-inline hidden" type="button" title="Bersihkan">
+                  Hapus
+                </button>
+                <button id="pasteBtn" class="btn-inline" type="button" title="Tempel dari clipboard">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                  </svg>
+                  Tempel
+                </button>
+              </div>
+            </div>
+            <button id="submitBtn" class="btn btn-primary" type="submit">
+              <span class="btn-label">Unduh</span>
+              <span class="spinner hidden" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <form id="batchForm" class="downloader-form batch-form hidden" novalidate>
+            <label for="batchInput" class="sr-only">Daftar tautan TikTok</label>
+            <textarea
+              id="batchInput"
+              rows="4"
+              placeholder="Tempel beberapa tautan video (satu tautan per baris, maksimal 10 tautan)..."
+              spellcheck="false"
+            ></textarea>
+            <div class="batch-footer">
+              <span id="batchCount" class="muted-text">0 tautan terdeteksi</span>
+              <div class="batch-buttons">
+                <button id="clearBatchBtn" class="btn btn-ghost" type="button">Bersihkan</button>
+                <button id="submitBatchBtn" class="btn btn-primary" type="submit">
+                  <span class="btn-label">Proses Semua</span>
+                  <span class="spinner hidden" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+          <!-- Optional Backend / API Settings -->
+          <details class="api-settings" id="apiSettingsPanel">
+            <summary>Pengaturan Backend Multi-Platform &amp; API (Opsional)</summary>
+            <div class="api-settings-body">
+              <div class="setting-group">
+                <label for="backendUrlInput" class="setting-label">Backend <code>yt-dlp</code> (untuk IG, FB, Threads, X.com, Pinterest, YouTube, dll.)</label>
+                <p class="muted-text">
+                  Deploy folder <code>backend/</code> ke Render, Railway, Fly.io, atau VPS, lalu masukkan URL-nya di sini (contoh: <code>https://ahatik-backend.onrender.com</code>).
+                </p>
+                <div class="api-input-row">
+                  <input id="backendUrlInput" type="url" placeholder="https://nama-backend-kamu.onrender.com" />
+                  <button id="testBackendBtn" class="btn btn-secondary btn-sm" type="button">Tes Koneksi</button>
+                  <button id="saveBackendBtn" class="btn btn-ghost btn-sm" type="button">Simpan</button>
+                  <button id="clearBackendBtn" class="btn btn-ghost btn-sm" type="button">Hapus</button>
+                </div>
+              </div>
+
+              <div class="setting-group">
+                <label for="apiEndpointInput" class="setting-label">API Khusus TikTok (Tanpa Backend)</label>
+                <p class="muted-text">
+                  Digunakan otomatis untuk tautan TikTok saat Backend <code>yt-dlp</code> belum diisi.
+                </p>
+                <div class="api-input-row">
+                  <input id="apiEndpointInput" type="url" placeholder="https://www.tikwm.com/api/" />
+                  <button id="saveApiBtn" class="btn btn-ghost btn-sm" type="button">Simpan</button>
+                  <button id="resetApiBtn" class="btn btn-ghost btn-sm" type="button">Reset</button>
+                </div>
+              </div>
+
+              <div class="setting-group">
+                <label class="setting-label">Upload ke Draft TikTok (Content Posting API — OAuth 2.0)</label>
+                <p class="muted-text" id="tiktokAuthStatusText">
+                  Status: Memeriksa koneksi backend TikTok...
+                </p>
+                <div class="api-input-row">
+                  <button id="connectTikTokBtn" class="btn btn-secondary btn-sm" type="button">Hubungkan TikTok</button>
+                  <button id="logoutTikTokBtn" class="btn btn-ghost btn-sm hidden" type="button">Putuskan</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Single Result Container -->
+        <div id="resultContainer" class="result-container hidden" aria-live="polite"></div>
+
+        <!-- Batch Results Container -->
+        <div id="batchResultsContainer" class="batch-results hidden" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section">
+      <div class="container">
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+            </div>
+            <h3>Tanpa Watermark HD</h3>
+            <p>Simpan video dengan kualitas jernih (SD maupun HD) tanpa logo TikTok yang mengganggu.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+            </div>
+            <h3>Ekstrak Audio MP3</h3>
+            <p>Ingin musik atau sound aslinya saja? Unduh langsung file audio MP3 dalam satu klik.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+              </svg>
+            </div>
+            <h3>Dukung Slide Foto</h3>
+            <p>Otomatis mendeteksi postingan carousel foto TikTok dan menampilkan setiap gambar siap unduh.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              </svg>
+            </div>
+            <h3>Privasi Terjaga</h3>
+            <p>Tanpa login dan tanpa akun. Riwayat unduhan hanya disimpan secara lokal di browser milikmu.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download History Card -->
+    <section id="riwayat" class="section">
+      <div class="container">
+        <div class="card history-section-card">
+          <div class="section-header">
+            <div>
+              <h2>Riwayat Tautan Terakhir <span id="historyCountBadge" class="count-badge">0</span></h2>
+              <p class="muted-text">Tersimpan otomatis di browser (localStorage). Klik ulang untuk membuka, atau ekspor/impor sebagai backup JSON.</p>
+            </div>
+            <div class="history-toolbar-actions">
+              <button id="exportHistoryBtn" class="btn btn-secondary btn-sm" type="button">Ekspor JSON</button>
+              <button id="importHistoryBtn" class="btn btn-ghost btn-sm" type="button">Impor JSON</button>
+              <input id="importHistoryInput" type="file" accept="application/json,.json" class="sr-only" />
+              <button id="clearHistoryBtn" class="btn btn-ghost btn-sm hidden" type="button">Hapus Semua</button>
+            </div>
+          </div>
+
+          <div class="history-controls">
+            <div class="history-search-wrap">
+              <label for="historySearch" class="sr-only">Cari riwayat tautan</label>
+              <input
+                id="historySearch"
+                type="search"
+                placeholder="Cari judul, kreator, atau URL pada riwayat..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="filter-chips" role="group" aria-label="Filter riwayat berdasarkan platform">
+              <button class="filter-chip active" type="button" data-filter="all">Semua</button>
+              <button class="filter-chip" type="button" data-filter="tiktok">TikTok</button>
+              <button class="filter-chip" type="button" data-filter="pinterest">Pinterest</button>
+              <button class="filter-chip" type="button" data-filter="instagram">Instagram</button>
+              <button class="filter-chip" type="button" data-filter="facebook">Facebook</button>
+              <button class="filter-chip" type="button" data-filter="threads">Threads</button>
+              <button class="filter-chip" type="button" data-filter="x">X</button>
+            </div>
+          </div>
+
+          <div id="historyList" class="history-grid">
+            <div class="empty-state">
+              <p>Belum ada riwayat tautan. Tempel tautan video di atas untuk mulai menyimpan riwayat.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How To Use -->
+    <section id="cara-pakai" class="section">
+      <div class="container">
+        <div class="section-header centered">
+          <h2>Cara Menggunakan</h2>
+          <p class="muted-text">Hanya perlu tiga langkah sederhana untuk menyimpan video TikTok.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-number">1</span>
+            <h3>Salin Tautan</h3>
+            <p>Buka aplikasi atau situs TikTok, pilih video yang diinginkan, tekan <strong>Bagikan</strong> lalu pilih <strong>Salin Tautan</strong>.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-number">2</span>
+            <h3>Tempel di AhaTik Web</h3>
+            <p>Klik tombol <strong>Tempel</strong> pada kolom di atas, lalu tekan tombol <strong>Unduh</strong> untuk memproses video.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-number">3</span>
+            <h3>Pilih Format &amp; Simpan</h3>
+            <p>Pilih kualitas <strong>Video HD</strong>, <strong>Video SD</strong>, <strong>Audio MP3</strong>, atau gambar slide foto untuk disimpan ke perangkatmu.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="container faq-container">
+        <div class="section-header centered">
+          <h2>Pertanyaan Umum (FAQ)</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Apakah layanan ini gratis dan perlu login?</summary>
+            <p>Gratis sepenuhnya dan tidak memerlukan akun atau login TikTok apa pun.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Di mana file video disimpan setelah diunduh?</summary>
+            <p>File akan otomatis masuk ke folder <strong>Downloads</strong> bawaan browser di HP maupun komputer kamu.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Mengapa tombol unduh membuka tab baru?</summary>
+            <p>Beberapa browser atau server media membatasi unduhan langsung lintas domain (CORS). Jika itu terjadi, aplikasi akan otomatis membuka tautan video di tab baru—cukup klik ikon titik tiga atau klik kanan lalu pilih <strong>Simpan video</strong>.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Platform apa saja yang didukung?</summary>
+            <p><strong>TikTok</strong> langsung bekerja tanpa backend tambahan menggunakan API publik TikWM. Untuk <strong>Instagram, Facebook, Threads, X.com, Pinterest, YouTube</strong>, dan situs lainnya, cukup hubungkan folder <code>backend/</code> (FastAPI + <code>yt-dlp</code>) pada menu <strong>Pengaturan Backend Multi-Platform</strong>.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Bisakah di-host sendiri di GitHub Pages?</summary>
+            <p>Bisa! Frontend ini berupa situs statis (HTML, CSS, JS) tanpa backend sehingga bisa langsung di-deploy gratis melalui GitHub Pages, sedangkan folder <code>backend/</code> bisa di-deploy terpisah (misalnya di Render, Railway, atau Docker).</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>AhaTik Web</strong> — Aplikasi statis sumber terbuka untuk GitHub Pages.
+      </p>
+      <p class="footer-note">
+        Penafian: Situs ini tidak menyimpan video di server dan tidak berafiliasi dengan TikTok maupun ByteDance. Harap hormati hak cipta pemilik konten.
+      </p>
+      <p style="margin-top: 10px; font-size: 0.85rem;">
+        <a href="./terms.html" style="color: var(--text-muted); text-decoration: none;">Terms of Service</a> ·
+        <a href="./privacy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

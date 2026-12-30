@@ -1,0 +1,32 @@
+{
+  "name": "AhaTik Web — Download Video Multi-Platform",
+  "short_name": "AhaTik Web",
+  "description": "Unduh dan simpan riwayat tautan video dari TikTok, Pinterest, Instagram, Facebook, Threads, dan X.com langsung sebagai aplikasi PWA dari GitHub Pages.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0f17",
+  "theme_color": "#fe2c55",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
