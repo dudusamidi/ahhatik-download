@@ -7,6 +7,7 @@
     theme: "ahatik_web_theme_v1",
     api: "ahatik_web_api_v1",
     backend: "ahatik_web_backend_v1",
+    ttSession: "ahatik_tt_session_v1",
   };
   const MAX_HISTORY = 100;
   const MAX_BATCH = 10;
@@ -1103,9 +1104,12 @@
       btn.disabled = true;
       btn.textContent = "Mengirim ke TikTok...";
       try {
+        const ttSession = localStorage.getItem(STORAGE_KEYS.ttSession) || "";
+        const headers = { "Content-Type": "application/json", Accept: "application/json" };
+        if (ttSession) headers["X-TikTok-Session"] = ttSession;
         const res = await fetch(`${backendBase}/api/tiktok/upload-draft`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          headers,
           credentials: "same-origin",
           body: JSON.stringify({
             sourceUrl: item.sourceUrl,
@@ -1289,8 +1293,11 @@
       return;
     }
     try {
+      const ttSession = localStorage.getItem(STORAGE_KEYS.ttSession) || "";
+      const headers = { Accept: "application/json" };
+      if (ttSession) headers["X-TikTok-Session"] = ttSession;
       const res = await fetch(`${backendBase}/api/tiktok/status`, {
-        headers: { Accept: "application/json" },
+        headers,
         credentials: "same-origin",
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1326,17 +1333,25 @@
   logoutTikTokBtn?.addEventListener("click", async () => {
     const backendBase = getBackendBaseUrl();
     if (!backendBase) return;
+    const ttSession = localStorage.getItem(STORAGE_KEYS.ttSession) || "";
+    const headers = ttSession ? { "X-TikTok-Session": ttSession } : {};
     await fetch(`${backendBase}/api/tiktok/logout`, {
       method: "POST",
+      headers,
       credentials: "same-origin",
     }).catch(() => {});
+    localStorage.removeItem(STORAGE_KEYS.ttSession);
     showToast("Koneksi akun TikTok diputuskan.", "info");
     refreshTikTokAuthStatus();
   });
 
-  // Tangkap hasil redirect OAuth TikTok (?tiktok=connected / error)
+  // Tangkap hasil redirect OAuth TikTok (?tiktok=connected&tt_session=...)
   const urlParams = new URLSearchParams(window.location.search);
   const ttParam = urlParams.get("tiktok");
+  const ttSessionParam = urlParams.get("tt_session");
+  if (ttSessionParam) {
+    localStorage.setItem(STORAGE_KEYS.ttSession, ttSessionParam);
+  }
   if (ttParam === "connected") {
     showToast("Berhasil terhubung ke akun TikTok!", "success");
     window.history.replaceState({}, document.title, window.location.pathname);

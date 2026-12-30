@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import yt_dlp
-from fastapi import APIRouter, BackgroundTasks, Cookie, HTTPException, Query, Response
+from fastapi import APIRouter, BackgroundTasks, Cookie, Header, HTTPException, Query, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
@@ -119,14 +119,39 @@ class UploadDraftRequest(BaseModel):
     caption: str = Field("", description="Catatan/judul video (opsional)")
 
 
+def _get_frontend_url() -> str:
+    explicit = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+    if explicit.startswith(("http://", "https://")):
+        return explicit
+    allowed = os.getenv("ALLOWED_ORIGINS", "").strip()
+    if allowed and allowed != "*":
+        first = allowed.split(",")[0].strip().rstrip("/")
+        if first.startswith(("http://", "https://")):
+            return first
+    return ""
+
+
+def _resolve_session_id(
+    cookie_sid: str | None,
+    header_sid: str | None,
+) -> str | None:
+    if header_sid and header_sid.strip():
+        return header_sid.strip()
+    if cookie_sid and cookie_sid.strip():
+        return cookie_sid.strip()
+    return None
+
+
 @router.get("/status")
 def tiktok_status(
     ahatik_tt_session: str | None = Cookie(default=None),
+    x_tiktok_session: str | None = Header(default=None),
 ) -> dict[str, Any]:
     _prune_expired()
     cfg = _get_config()
     configured = _is_configured(cfg)
-    session = _sessions.get(ahatik_tt_session or "") if ahatik_tt_session else None
+    sid = _resolve_session_id(ahatik_tt_session, x_tiktok_session)
+    session = _sessions.get(sid or "") if sid else None
     connected = bool(session and session.get("access_token"))
 
     return {
@@ -173,15 +198,19 @@ def tiktok_callback(
     error: str | None = Query(default=None),
 ):
     _prune_expired()
+    frontend_base = _get_frontend_url()
     if error:
-        return RedirectResponse(f"/?tiktok=error&reason={urllib.parse.quote(error)}")
+        target = f"{frontend_base}/?tiktok=error&reason={urllib.parse.quote(error)}" if frontend_base else f"/?tiktok=error&reason={urllib.parse.quote(error)}"
+        return RedirectResponse(target)
     if not code or not state or state not in _oauth_states:
-        return RedirectResponse("/?tiktok=error&reason=invalid_state")
+        target = f"{frontend_base}/?tiktok=error&reason=invalid_state" if frontend_base else "/?tiktok=error&reason=invalid_state"
+        return RedirectResponse(target)
 
     _oauth_states.pop(state, None)
     cfg = _get_config()
     if not _is_configured(cfg):
-        return RedirectResponse("/?tiktok=error&reason=not_configured")
+        target = f"{frontend_base}/?tiktok=error&reason=not_configured" if frontend_base else "/?tiktok=error&reason=not_configured"
+        return RedirectResponse(target)
 
     form_data = urllib.parse.urlencode(
         {
@@ -203,7 +232,8 @@ def tiktok_callback(
     access_token = payload.get("access_token")
     if status_code != 200 or not access_token:
         reason = payload.get("error_description") or payload.get("error") or f"http_{status_code}"
-        return RedirectResponse(f"/?tiktok=error&reason={urllib.parse.quote(str(reason))}")
+        target = f"{frontend_base}/?tiktok=error&reason={urllib.parse.quote(str(reason))}" if frontend_base else f"/?tiktok=error&reason={urllib.parse.quote(str(reason))}"
+        return RedirectResponse(target)
 
     sid = secrets.token_urlsafe(32)
     expires_in = int(payload.get("expires_in") or SESSION_TTL_SECONDS)
@@ -215,12 +245,14 @@ def tiktok_callback(
         "expires_at": time.time() + min(expires_in, SESSION_TTL_SECONDS),
     }
 
-    redirect = RedirectResponse("/?tiktok=connected")
+    target = f"{frontend_base}/?tiktok=connected&tt_session={urllib.parse.quote(sid)}" if frontend_base else f"/?tiktok=connected&tt_session={urllib.parse.quote(sid)}"
+    redirect = RedirectResponse(target)
     redirect.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=sid,
         httponly=True,
-        samesite="lax",
+        samesite="none" if frontend_base.startswith("https://") else "lax",
+        secure=frontend_base.startswith("https://"),
         max_age=min(expires_in, SESSION_TTL_SECONDS),
     )
     return redirect
@@ -230,9 +262,11 @@ def tiktok_callback(
 def tiktok_logout(
     response: Response,
     ahatik_tt_session: str | None = Cookie(default=None),
+    x_tiktok_session: str | None = Header(default=None),
 ) -> dict[str, Any]:
-    if ahatik_tt_session:
-        _sessions.pop(ahatik_tt_session, None)
+    sid = _resolve_session_id(ahatik_tt_session, x_tiktok_session)
+    if sid:
+        _sessions.pop(sid, None)
     response.delete_cookie(SESSION_COOKIE_NAME)
     return {"ok": True}
 
@@ -246,9 +280,11 @@ def upload_video_to_tiktok_draft(
     body: UploadDraftRequest,
     background_tasks: BackgroundTasks,
     ahatik_tt_session: str | None = Cookie(default=None),
+    x_tiktok_session: str | None = Header(default=None),
 ) -> dict[str, Any]:
     _prune_expired()
-    session = _sessions.get(ahatik_tt_session or "") if ahatik_tt_session else None
+    sid = _resolve_session_id(ahatik_tt_session, x_tiktok_session)
+    session = _sessions.get(sid or "") if sid else None
     if not session or not session.get("access_token"):
         raise HTTPException(
             status_code=401,
