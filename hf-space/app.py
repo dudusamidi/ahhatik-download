@@ -8,6 +8,15 @@ from pathlib import Path
 import gradio as gr
 from fastapi.middleware.cors import CORSMiddleware
 
+try:
+    import spaces
+
+    @spaces.GPU(duration=10)
+    def _zerogpu_keepalive() -> str:
+        return "ok"
+except Exception:
+    pass
+
 BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
@@ -61,16 +70,19 @@ with gr.Blocks(title="AhaTik Web Backend API") as demo:
 
 
 def attach_api_routes(app) -> None:
-    raw_origins = os.getenv("ALLOWED_ORIGINS", "*").strip()
-    origins = ["*"] if raw_origins == "*" else [o.strip() for o in raw_origins.split(",") if o.strip()]
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=origins,
-        allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["*"],
-        expose_headers=["Content-Disposition"],
-    )
+    try:
+        raw_origins = os.getenv("ALLOWED_ORIGINS", "*").strip()
+        origins = ["*"] if raw_origins == "*" else [o.strip() for o in raw_origins.split(",") if o.strip()]
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=origins,
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_headers=["*"],
+            expose_headers=["Content-Disposition"],
+        )
+    except Exception:
+        pass
     app.add_api_route("/health", health, methods=["GET"])
     app.add_api_route("/api/extract", extract_media, methods=["POST"])
     app.add_api_route("/api/info", get_media_info, methods=["GET"])
@@ -79,8 +91,6 @@ def attach_api_routes(app) -> None:
 
 
 if __name__ == "__main__":
-    # Jalankan Gradio server bawaan (menghindari Errno 98 di Hugging Face Spaces)
-    # lalu tempelkan seluruh endpoint FastAPI ke dalam demo.app.
     demo.launch(prevent_thread_lock=True)
     attach_api_routes(demo.app)
     threading.Event().wait()
