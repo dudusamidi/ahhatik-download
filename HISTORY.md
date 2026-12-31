@@ -41,6 +41,7 @@ Dokumen ini mencatat riwayat perubahan proyek secara berurutan agar mudah dilaca
 | 2026-12-31 11:39:17 | `58776f1` | Tampilkan nama & foto profil akun TikTok | Mengambil `display_name` & `avatar_url` via `/v2/user/info/` menggunakan scope `user.info.basic` (`sw.js` v9). |
 | 2026-12-31 11:52:16 | `129ad6f` | Tambah file tracking `HISTORY.md` | Mencatat seluruh riwayat perubahan proyek beserta rencana arsitektur Supabase & keamanan untuk produksi. |
 | 2026-12-31 12:01:12 | `1e56d46` | Tambah aturan workspace `AGENTS.md` | Menyimpan aturan proyek permanen via `/learn` (konfirmasi `HISTORY.md`, sinkronisasi `backend/`↔`hf-space/`, bump cache `sw.js`, kompatibilitas `/gradio_api/`, dan keamanan secret). |
+| 2026-12-31 13:01:07 | `5f596ab` | Tambah aturan `append-only` pada `AGENTS.md` | Memastikan catatan lama di `HISTORY.md` tidak pernah dihapus atau ditimpa saat menambahkan entri history baru. |
 
 ---
 
