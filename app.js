@@ -84,6 +84,28 @@
   // State
   let activePlatformFilter = "all";
   let historySearchQuery = "";
+  let tiktokAuthState = { connected: false, displayName: "" };
+
+  function buildTikTokReadyBadgeHtml() {
+    if (tiktokAuthState.connected) {
+      const name = tiktokAuthState.displayName ? ` (${escapeHtml(tiktokAuthState.displayName)})` : "";
+      return `<span class="tiktok-ready-badge ready" data-tiktok-ready-badge="1">● Siap kirim${name}</span>`;
+    }
+    return `<span class="tiktok-ready-badge not-ready" data-tiktok-ready-badge="1">● Belum terhubung TikTok</span>`;
+  }
+
+  function syncTikTokReadyBadges() {
+    document.querySelectorAll("[data-tiktok-ready-badge]").forEach((el) => {
+      if (tiktokAuthState.connected) {
+        const name = tiktokAuthState.displayName ? ` (${tiktokAuthState.displayName})` : "";
+        el.className = "tiktok-ready-badge ready";
+        el.textContent = `● Siap kirim${name}`;
+      } else {
+        el.className = "tiktok-ready-badge not-ready";
+        el.textContent = "● Belum terhubung TikTok";
+      }
+    });
+  }
 
   // DOM References
   const htmlEl = document.documentElement;
@@ -1063,8 +1085,9 @@
               .join("")}
           </div>
 
-          <div class="utility-actions">
+          <div class="utility-actions" style="align-items: center;">
             <button class="btn btn-secondary btn-sm" type="button" id="uploadDraftTikTokBtn">Kirim ke Draft TikTok</button>
+            ${buildTikTokReadyBadgeHtml()}
             <button class="btn btn-ghost btn-sm" type="button" id="copyCaptionBtn">Salin Judul/Caption</button>
             <button class="btn btn-ghost btn-sm" type="button" id="copySourceBtn">Salin Tautan</button>
           </div>
@@ -1281,6 +1304,7 @@
                 : ""
             }
             <button class="btn btn-secondary btn-sm" type="button" data-upload-draft="1">Kirim ke Draft TikTok</button>
+            ${buildTikTokReadyBadgeHtml()}
           </div>
         `;
         itemEl.querySelectorAll("[data-dl-url]").forEach((btn) => {
@@ -1335,6 +1359,7 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (!data.configured) {
+        tiktokAuthState = { connected: false, displayName: "" };
         tiktokAuthStatusText.textContent =
           "Status: Kredensial belum diisi di backend/.env (salin dari backend/.env.example).";
         connectTikTokBtn?.classList.remove("hidden");
@@ -1346,6 +1371,7 @@
           : data.open_id
             ? `ID: ${data.open_id.slice(0, 10)}...`
             : "Akun TikTok";
+        tiktokAuthState = { connected: true, displayName: data.display_name || "" };
         const avatarHtml = data.avatar_url
           ? `<img src="${escapeHtml(safeUrl(data.avatar_url))}" alt="" style="width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:6px;object-fit:cover;" />`
           : "";
@@ -1354,14 +1380,18 @@
         switchTikTokBtn?.classList.remove("hidden");
         logoutTikTokBtn?.classList.remove("hidden");
       } else {
+        tiktokAuthState = { connected: false, displayName: "" };
         tiktokAuthStatusText.textContent = "Status: Belum terhubung. Klik 'Hubungkan TikTok' untuk login OAuth.";
         connectTikTokBtn?.classList.remove("hidden");
         switchTikTokBtn?.classList.remove("hidden");
         logoutTikTokBtn?.classList.toggle("hidden", !ttSession);
       }
+      syncTikTokReadyBadges();
     } catch {
+      tiktokAuthState = { connected: false, displayName: "" };
       tiktokAuthStatusText.textContent = "Status: Gagal memeriksa /api/tiktok/status pada backend.";
       logoutTikTokBtn?.classList.toggle("hidden", !localStorage.getItem(STORAGE_KEYS.ttSession));
+      syncTikTokReadyBadges();
     }
   }
 

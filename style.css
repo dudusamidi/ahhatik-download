@@ -566,6 +566,38 @@ body {
   color: #b91c1c !important;
 }
 
+.tiktok-ready-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.tiktok-ready-badge.ready {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #34d399;
+}
+
+[data-theme="light"] .tiktok-ready-badge.ready {
+  color: #047857;
+}
+
+.tiktok-ready-badge.not-ready {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+}
+
+[data-theme="light"] .tiktok-ready-badge.not-ready {
+  color: #b45309;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
