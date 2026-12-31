@@ -377,8 +377,24 @@ def upload_video_to_tiktok_draft(
         upload_url = (init_data.get("data") or {}).get("upload_url")
         publish_id = (init_data.get("data") or {}).get("publish_id")
         if init_status not in (200, 201) or not upload_url:
-            err_msg = (init_data.get("error") or {}).get("message") or f"TikTok init HTTP {init_status}"
-            raise HTTPException(status_code=502, detail=f"Gagal inisialisasi upload TikTok: {err_msg}")
+            err_obj = init_data.get("error") or {}
+            err_code = str(err_obj.get("code") or "").strip()
+            err_msg = str(err_obj.get("message") or "").strip()
+            combined = f"{err_code} {err_msg}".lower()
+            if "spam_risk_too_many_pending_share" in combined:
+                detail = (
+                    "Batas draft tertunda di TikTok sudah penuh (maks. ~5 video pending dalam 24 jam). "
+                    "Buka aplikasi TikTok → Kotak Masuk / Draft, lalu posting atau hapus beberapa draft terlebih dahulu."
+                )
+            elif "spam_risk_too_many_posts" in combined:
+                detail = "Batas posting harian akun TikTok sudah tercapai. Silakan coba lagi setelah 24 jam."
+            elif "rate_limit" in combined:
+                detail = "Terlalu banyak permintaan ke TikTok. Tunggu beberapa menit lalu coba lagi."
+            elif "access_token_invalid" in combined or "scope_not_authorized" in combined:
+                detail = "Sesi TikTok sudah kedaluwarsa atau belum memiliki izin video.upload. Klik 'Ganti Akun' atau 'Hubungkan TikTok' ulang."
+            else:
+                detail = f"Gagal inisialisasi upload TikTok: {err_msg or err_code or f'HTTP {init_status}'}"
+            raise HTTPException(status_code=502, detail=detail)
 
         # Langkah 2: Upload byte video ke upload_url TikTok
         video_bytes = video_path.read_bytes()
