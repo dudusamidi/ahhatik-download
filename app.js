@@ -124,6 +124,7 @@
   const resetApiBtn = document.getElementById("resetApiBtn");
   const tiktokAuthStatusText = document.getElementById("tiktokAuthStatusText");
   const connectTikTokBtn = document.getElementById("connectTikTokBtn");
+  const switchTikTokBtn = document.getElementById("switchTikTokBtn");
   const logoutTikTokBtn = document.getElementById("logoutTikTokBtn");
   const toastContainer = document.getElementById("toastContainer");
 
@@ -1299,7 +1300,8 @@
     if (!backendBase) {
       tiktokAuthStatusText.textContent = "Status: Memerlukan backend FastAPI lokal atau cloud.";
       connectTikTokBtn?.classList.remove("hidden");
-      logoutTikTokBtn?.classList.add("hidden");
+      switchTikTokBtn?.classList.add("hidden");
+      logoutTikTokBtn?.classList.toggle("hidden", !localStorage.getItem(STORAGE_KEYS.ttSession));
       return;
     }
     try {
@@ -1316,18 +1318,22 @@
         tiktokAuthStatusText.textContent =
           "Status: Kredensial belum diisi di backend/.env (salin dari backend/.env.example).";
         connectTikTokBtn?.classList.remove("hidden");
-        logoutTikTokBtn?.classList.add("hidden");
+        switchTikTokBtn?.classList.add("hidden");
+        logoutTikTokBtn?.classList.toggle("hidden", !ttSession);
       } else if (data.connected) {
         tiktokAuthStatusText.textContent = `Status: Terhubung ke TikTok${data.open_id ? ` (${data.open_id.slice(0, 10)}...)` : ""}.`;
         connectTikTokBtn?.classList.add("hidden");
+        switchTikTokBtn?.classList.remove("hidden");
         logoutTikTokBtn?.classList.remove("hidden");
       } else {
-        tiktokAuthStatusText.textContent = "Status: Siap dihubungkan. Klik 'Hubungkan TikTok' untuk OAuth.";
+        tiktokAuthStatusText.textContent = "Status: Belum terhubung. Klik 'Hubungkan TikTok' untuk login OAuth.";
         connectTikTokBtn?.classList.remove("hidden");
-        logoutTikTokBtn?.classList.add("hidden");
+        switchTikTokBtn?.classList.remove("hidden");
+        logoutTikTokBtn?.classList.toggle("hidden", !ttSession);
       }
     } catch {
       tiktokAuthStatusText.textContent = "Status: Gagal memeriksa /api/tiktok/status pada backend.";
+      logoutTikTokBtn?.classList.toggle("hidden", !localStorage.getItem(STORAGE_KEYS.ttSession));
     }
   }
 
@@ -1337,6 +1343,24 @@
       showToast("Jalankan backend FastAPI terlebih dahulu.", "error");
       return;
     }
+    window.location.href = `${backendBase}/api/tiktok/login`;
+  });
+
+  switchTikTokBtn?.addEventListener("click", async () => {
+    const backendBase = getBackendBaseUrl();
+    if (!backendBase) {
+      showToast("Backend belum terhubung.", "error");
+      return;
+    }
+    const ttSession = localStorage.getItem(STORAGE_KEYS.ttSession) || "";
+    const headers = ttSession ? { "X-TikTok-Session": ttSession } : {};
+    await fetch(`${backendBase}/api/tiktok/logout`, {
+      method: "POST",
+      headers,
+      credentials: "same-origin",
+    }).catch(() => {});
+    localStorage.removeItem(STORAGE_KEYS.ttSession);
+    showToast("Sesi lama dilepas. Silakan login akun TikTok lain.", "info");
     window.location.href = `${backendBase}/api/tiktok/login`;
   });
 
