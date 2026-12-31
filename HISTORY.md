@@ -39,7 +39,8 @@ Dokumen ini mencatat riwayat perubahan proyek secara berurutan agar mudah dilaca
 | 2026-12-31 03:52:02 | `cffee65` | Tambah dukungan platform YouTube | Menambahkan deteksi `youtube.com`/`youtu.be`, pill hero, placeholder, dan filter riwayat YouTube (`sw.js` v7). *(Catatan: YouTube sering memblokir IP datacenter cloud; berjalan lebih lancar di backend lokal.)* |
 | 2026-12-31 11:36:42 | `56daa6d` | Tombol Ganti Akun & Putuskan TikTok selalu tampil | Memudahkan pergantian antar 2+ akun TikTok Sandbox (`sw.js` v8). |
 | 2026-12-31 11:39:17 | `58776f1` | Tampilkan nama & foto profil akun TikTok | Mengambil `display_name` & `avatar_url` via `/v2/user/info/` menggunakan scope `user.info.basic` (`sw.js` v9). |
-| 2026-12-31 11:52:16 | *(saat ini)* | Tambah file tracking `HISTORY.md` | Mencatat seluruh riwayat perubahan proyek beserta rencana arsitektur Supabase & keamanan untuk produksi. |
+| 2026-12-31 11:52:16 | `129ad6f` | Tambah file tracking `HISTORY.md` | Mencatat seluruh riwayat perubahan proyek beserta rencana arsitektur Supabase & keamanan untuk produksi. |
+| 2026-12-31 12:01:12 | `1e56d46` | Tambah aturan workspace `AGENTS.md` | Menyimpan aturan proyek permanen via `/learn` (konfirmasi `HISTORY.md`, sinkronisasi `backend/`↔`hf-space/`, bump cache `sw.js`, kompatibilitas `/gradio_api/`, dan keamanan secret). |
 
 ---
 
