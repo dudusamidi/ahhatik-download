@@ -158,6 +158,8 @@ def tiktok_status(
         "configured": configured,
         "connected": connected,
         "open_id": session.get("open_id") if connected else None,
+        "display_name": session.get("display_name") if connected else None,
+        "avatar_url": session.get("avatar_url") if connected else None,
         "scopes": session.get("scopes", []) if connected else cfg["scopes"].split(","),
         "redirect_uri": cfg["redirect_uri"],
     }
@@ -237,10 +239,29 @@ def tiktok_callback(
 
     sid = secrets.token_urlsafe(32)
     expires_in = int(payload.get("expires_in") or SESSION_TTL_SECONDS)
+
+    display_name = ""
+    avatar_url = ""
+    try:
+        info_status, info_payload = _http_json_request(
+            "https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name,avatar_url",
+            method="GET",
+            headers={"Authorization": f"Bearer {access_token}"},
+            timeout=15,
+        )
+        if info_status == 200:
+            user_data = (info_payload.get("data") or {}).get("user") or {}
+            display_name = str(user_data.get("display_name") or "").strip()
+            avatar_url = str(user_data.get("avatar_url") or "").strip()
+    except Exception:
+        pass
+
     _sessions[sid] = {
         "access_token": access_token,
         "refresh_token": payload.get("refresh_token"),
         "open_id": payload.get("open_id"),
+        "display_name": display_name,
+        "avatar_url": avatar_url,
         "scopes": str(payload.get("scope") or "").split(","),
         "expires_at": time.time() + min(expires_in, SESSION_TTL_SECONDS),
     }

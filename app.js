@@ -1321,7 +1321,15 @@
         switchTikTokBtn?.classList.add("hidden");
         logoutTikTokBtn?.classList.toggle("hidden", !ttSession);
       } else if (data.connected) {
-        tiktokAuthStatusText.textContent = `Status: Terhubung ke TikTok${data.open_id ? ` (${data.open_id.slice(0, 10)}...)` : ""}.`;
+        const accountLabel = data.display_name
+          ? `${data.display_name}`
+          : data.open_id
+            ? `ID: ${data.open_id.slice(0, 10)}...`
+            : "Akun TikTok";
+        const avatarHtml = data.avatar_url
+          ? `<img src="${escapeHtml(safeUrl(data.avatar_url))}" alt="" style="width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:6px;object-fit:cover;" />`
+          : "";
+        tiktokAuthStatusText.innerHTML = `${avatarHtml}Status: Terhubung sebagai <strong>${escapeHtml(accountLabel)}</strong>.`;
         connectTikTokBtn?.classList.add("hidden");
         switchTikTokBtn?.classList.remove("hidden");
         logoutTikTokBtn?.classList.remove("hidden");
