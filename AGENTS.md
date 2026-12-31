@@ -7,6 +7,7 @@ description: Aturan kerja proyek AhaTik Web (HISTORY.md, sinkronisasi backend/hf
 1. **Tracking History (`HISTORY.md`)**
    - Setiap kali selesai melakukan perubahan kode atau konfigurasi, **selalu tanyakan** kepada pengguna apakah perubahan tersebut ingin disimpan ke `HISTORY.md`.
    - Jika disetujui, tambahkan baris baru berisi **tanggal & waktu (WIB)**, **hash commit** (jika ada), **nama perubahan**, dan **ringkasan singkat**.
+   - **Jangan pernah menghapus atau menimpa** catatan history lama di `HISTORY.md` — selalu tambahkan entri baru secara kronologis (*append-only*).
 
 2. **Sinkronisasi Backend Lokal & Hugging Face Spaces**
    - Jika mengubah `backend/main.py` atau `backend/tiktok_api.py`, sinkronkan juga salinannya ke `hf-space/` (dan ke repo Hugging Face Space jika relevan).
