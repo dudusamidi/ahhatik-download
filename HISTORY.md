@@ -44,6 +44,7 @@ Dokumen ini mencatat riwayat perubahan proyek secara berurutan agar mudah dilaca
 | 2026-12-31 13:01:07 | `5f596ab` | Tambah aturan `append-only` pada `AGENTS.md` | Memastikan catatan lama di `HISTORY.md` tidak pernah dihapus atau ditimpa saat menambahkan entri history baru. |
 | 2026-12-31 17:00:50 | `83d73dc` | Tambah tombol `Kirim ke Draft TikTok` di hasil Batch | Memisahkan helper `handleUploadDraftTikTok(item, btn)` dan menampilkan tombol `Kirim ke Draft TikTok` pada mode Batch maupun Satu Tautan (`sw.js` v10). |
 | 2026-12-31 17:19:30 | `167a3d1` | Terjemahkan error TikTok upload Draft ke Bahasa Indonesia | Menangani kode `spam_risk_too_many_pending_share`, `spam_risk_too_many_posts`, `rate_limit`, dan `access_token_invalid` di `backend/tiktok_api.py` & `hf-space/tiktok_api.py` (HF Space: `d1d0f74`). |
+| 2026-12-31 17:22:00 | `a40a237` | Indikator loading & perubahan warna tombol `Kirim ke Draft TikTok` | Menambahkan spinner + warna kuning saat mengirim, hijau saat `✓ Terkirim ke Draft`, dan merah saat `✕ Gagal Kirim` di `style.css` & `app.js` (`sw.js` v11). |
 
 ---
 
