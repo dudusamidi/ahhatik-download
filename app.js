@@ -1133,9 +1133,11 @@
       showToast("Backend FastAPI belum terhubung untuk fitur upload TikTok.", "error");
       return;
     }
-    const prev = btn.textContent;
+    const defaultLabel = "Kirim ke Draft TikTok";
     btn.disabled = true;
-    btn.textContent = "Mengirim ke TikTok...";
+    btn.classList.remove("btn-success", "btn-error");
+    btn.classList.add("btn-loading");
+    btn.innerHTML = `<span class="spinner-inline" aria-hidden="true"></span><span>Mengirim ke TikTok...</span>`;
     try {
       const ttSession = localStorage.getItem(STORAGE_KEYS.ttSession) || "";
       const headers = { "Content-Type": "application/json", Accept: "application/json" };
@@ -1153,12 +1155,23 @@
       if (!res.ok) {
         throw new Error(data?.detail || `HTTP ${res.status}`);
       }
+      btn.classList.remove("btn-loading");
+      btn.classList.add("btn-success");
+      btn.textContent = "✓ Terkirim ke Draft";
+      btn.disabled = false;
       showToast(data?.message || "Video berhasil dikirim ke Draft TikTok!", "success");
     } catch (err) {
-      showToast(`Upload Draft TikTok gagal: ${err.message}`, "error");
-    } finally {
+      btn.classList.remove("btn-loading");
+      btn.classList.add("btn-error");
+      btn.textContent = "✕ Gagal Kirim";
       btn.disabled = false;
-      btn.textContent = prev;
+      showToast(`Upload Draft TikTok gagal: ${err.message}`, "error");
+      setTimeout(() => {
+        if (btn.classList.contains("btn-error")) {
+          btn.classList.remove("btn-error");
+          btn.textContent = defaultLabel;
+        }
+      }, 4000);
     }
   }
 
