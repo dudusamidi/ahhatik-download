@@ -1103,41 +1103,8 @@
       });
     });
 
-    document.getElementById("uploadDraftTikTokBtn")?.addEventListener("click", async (e) => {
-      const btn = e.currentTarget;
-      const backendBase = getBackendBaseUrl();
-      if (!backendBase) {
-        apiSettingsPanel.open = true;
-        showToast("Backend FastAPI belum terhubung untuk fitur upload TikTok.", "error");
-        return;
-      }
-      const prev = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "Mengirim ke TikTok...";
-      try {
-        const ttSession = localStorage.getItem(STORAGE_KEYS.ttSession) || "";
-        const headers = { "Content-Type": "application/json", Accept: "application/json" };
-        if (ttSession) headers["X-TikTok-Session"] = ttSession;
-        const res = await fetch(`${backendBase}/api/tiktok/upload-draft`, {
-          method: "POST",
-          headers,
-          credentials: "same-origin",
-          body: JSON.stringify({
-            sourceUrl: item.sourceUrl,
-            caption: item.title,
-          }),
-        });
-        const data = await res.json().catch(() => null);
-        if (!res.ok) {
-          throw new Error(data?.detail || `HTTP ${res.status}`);
-        }
-        showToast(data?.message || "Video berhasil dikirim ke Draft TikTok!", "success");
-      } catch (err) {
-        showToast(`Upload Draft TikTok gagal: ${err.message}`, "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = prev;
-      }
+    document.getElementById("uploadDraftTikTokBtn")?.addEventListener("click", (e) => {
+      handleUploadDraftTikTok(item, e.currentTarget);
     });
 
     document.getElementById("copyCaptionBtn")?.addEventListener("click", async () => {
@@ -1157,6 +1124,42 @@
         showToast("Gagal menyalin tautan.", "error");
       }
     });
+  }
+
+  async function handleUploadDraftTikTok(item, btn) {
+    const backendBase = getBackendBaseUrl();
+    if (!backendBase) {
+      apiSettingsPanel.open = true;
+      showToast("Backend FastAPI belum terhubung untuk fitur upload TikTok.", "error");
+      return;
+    }
+    const prev = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Mengirim ke TikTok...";
+    try {
+      const ttSession = localStorage.getItem(STORAGE_KEYS.ttSession) || "";
+      const headers = { "Content-Type": "application/json", Accept: "application/json" };
+      if (ttSession) headers["X-TikTok-Session"] = ttSession;
+      const res = await fetch(`${backendBase}/api/tiktok/upload-draft`, {
+        method: "POST",
+        headers,
+        credentials: "same-origin",
+        body: JSON.stringify({
+          sourceUrl: item.sourceUrl,
+          caption: item.title,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(data?.detail || `HTTP ${res.status}`);
+      }
+      showToast(data?.message || "Video berhasil dikirim ke Draft TikTok!", "success");
+    } catch (err) {
+      showToast(`Upload Draft TikTok gagal: ${err.message}`, "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prev;
+    }
   }
 
   // Single Submit
@@ -1264,6 +1267,7 @@
                 ? `<button class="btn btn-secondary btn-sm" type="button" data-dl-url="${escapeHtml(audioAction.url)}" data-dl-name="${escapeHtml(audioAction.filename || "ahatik-audio.mp3")}" data-dl-backend="${audioAction.directBackend ? "1" : "0"}">MP3</button>`
                 : ""
             }
+            <button class="btn btn-secondary btn-sm" type="button" data-upload-draft="1">Kirim ke Draft TikTok</button>
           </div>
         `;
         itemEl.querySelectorAll("[data-dl-url]").forEach((btn) => {
@@ -1275,6 +1279,9 @@
               btn.getAttribute("data-dl-backend") === "1"
             );
           });
+        });
+        itemEl.querySelector("[data-upload-draft]")?.addEventListener("click", (e) => {
+          handleUploadDraftTikTok(item, e.currentTarget);
         });
         batchList.appendChild(itemEl);
       } catch (error) {
